@@ -150,4 +150,4 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'products:product_list'
-LOGOUT_REDIRECT_URL = 'products:product_list'
+LOGOUT_REDIRECT_URL = 'accounts:login'

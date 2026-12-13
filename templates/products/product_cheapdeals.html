@@ -142,7 +142,14 @@
                                 {% endif %}
                                 
                                 <div class="product-action">
-                                    <a class="btn btn-outline-dark btn-square" href="#" title="Add to Cart"><i class="fa fa-shopping-cart" aria-hidden="true"></i></a>
+                                    
+                                    <form method="post" action="{% url 'cart:add_to_cart' %}" class="d-inline">
+    {% csrf_token %}
+    <input type="hidden" name="product_id" value="{{ product.id }}">
+    <button type="submit" class="btn btn-outline-dark btn-square" title="Add to Cart">
+        <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+    </button>
+</form>
                                     <a class="btn btn-outline-dark btn-square" href="#" title="Wishlist"><i class="far fa-heart"></i></a>
                                     <a class="btn btn-outline-dark btn-square" href="#" title="View Details"><i class="fa fa-search"></i></a>
                                 </div>
