@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discount Products | PrimePick</title>
+    <link href="{% static 'img/favicon.ico' %}" rel="icon">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container-fluid pt-5">
+    <div class="text-center mb-4">
+        <h2 class="section-title px-5"><span class="bg-light px-2">Discount Products</span></h2>
+    </div>
+
+    <div class="row px-xl-5 pb-3">
+        {% for product in products %}
+        <div class="col-lg-3 col-md-6 pb-1">
+            <div class="product-item bg-white mb-4 shadow-sm">
+                <div class="product-img position-relative overflow-hidden d-flex align-items-center justify-content-center" style="height: 250px; background-color: #f8f9fa;">
+                    {% if product.image %}
+                        <img class="img-fluid" src="{{ product.image.url }}" alt="{{ product.title }}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                    {% else %}
+                        <img class="img-fluid" src="{% static 'img/product-2.jpg' %}" alt="{{ product.title }}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                    {% endif %}
+                    <div class="product-action">
+                        <form method="post" action="{% url 'cart:add_to_cart' %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="product_id" value="{{ product.id }}">
+                            <button type="submit" class="btn btn-outline-secondary btn-square" title="Add to Cart"><i class="fa fa-shopping-cart"></i></button>
+                        </form>
+                        <a class="btn btn-outline-secondary btn-square" href=""><i class="far fa-heart"></i></a>
+                        <a class="btn btn-outline-secondary btn-square" href=""><i class="fa fa-sync-alt"></i></a>
+                        <a class="btn btn-outline-secondary btn-square" href=""><i class="fa fa-search"></i></a>
+                    </div>
+                </div>
+                <div class="text-center py-4 px-2">
+                    <a class="h6 text-decoration-none text-truncate d-block" href="#">{{ product.title }}</a>
+                    <div class="d-flex align-items-center justify-content-center mt-2">
+                        <h5>{{ product.discount_price }}</h5>
+                        <h6 class="text-muted ml-2"><del>{{ product.price }}</del></h6>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-center mb-1">
+                        <small class="fa fa-star text-primary mr-1"></small>
+                        <small class="fa fa-star text-primary mr-1"></small>
+                        <small class="fa fa-star text-primary mr-1"></small>
+                        <small class="fa fa-star text-primary mr-1"></small>
+                        <small class="fa fa-star text-primary mr-1"></small>
+                        <small>(122)</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted">No discounted products available right now.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+</body>
+</html>
