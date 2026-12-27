@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories</title>
+</head>
+<body>
+<div class="container-fluid pt-5 pb-3">
+    <h2 class="section-title position-relative text-uppercase mx-xl-5 mb-4">
+        <span class="bg-light pr-3">{{ category.name }} ({{ products.count }})</span>
+    </h2>
+</div>
+<div class="row px-xl-5">
+    {% for product in products %}
+        <div class="col-lg-3 col-md-4 col-sm-6 pb-4">
+                <!-- Your product card HTML -->
+                {% if product.image %}
+                                    <img class="img-fluid" src="{{ product.image.url }}" alt="{{ product.title }}">
+                                {% else %}
+                                    <span class="text-muted small"><i class="fas fa-image fa-2x d-block mb-1 text-center"></i>No Image</span>
+                                {% endif %}
+                <a href="{% url 'products:product_details' product.slug %}">
+                    <h5>{{ product.title }}</h5>
+                </a>
+                <p>₹{{ product.discount_price|default:product.price }}</p>
+            </div>
+                    {% empty %}
+            <div class="col-12">
+                <p class="text-muted">No products available in {{ category.name }} yet.</p>
+            </div>
+    {% endfor %}
+</div>
+</body>
+</html>

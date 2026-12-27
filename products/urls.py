@@ -10,4 +10,5 @@ urlpatterns = [
     path('products/discount/', views.discount_price, name='discount_price'),
     path('products/product_list/', views.product_list, name='product_list'),
     path('products/<slug:slug>/', views.product_details, name='product_details'),
+    path('categories/<slug:category_slug>', views.category_products, name='category_products'),
     ]
