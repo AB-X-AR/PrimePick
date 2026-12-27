@@ -1,10 +1,10 @@
+{% extends 'products/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cheapest Deals - Grab Quick! | PrimePick</title>
+    <title>Affordable Deals - Grab Quick! | PrimePick</title>
 
     <!-- Favicon -->
     <link href="{% static 'img/favicon.ico' %}" rel="icon">
@@ -69,40 +69,22 @@
         }
         .line-clamp-2 {
             display: -webkit-box;
-            -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
     </style>
 </head>
+{% block content %}
 <body class="bg-light">
 
-    <!-- Top Flash Urgency Bar -->
-    <div class="deal-banner text-white py-2 px-3 text-center shadow-sm">
-        <small class="font-weight-bold text-uppercase">
-            <i class="fas fa-fire mr-1"></i> Flash Steals: Everything Under ₹10.00 — Grab Quick Before Stock Runs Out! <i class="fas fa-bolt ml-1"></i>
-        </small>
-    </div>
-
-    <!-- Breadcrumb / Back Navigation -->
-    <div class="container-fluid pt-4">
-        <div class="row px-xl-5">
-            <div class="col-12">
-                <nav class="breadcrumb bg-white mb-30 shadow-sm rounded">
-                    <a class="breadcrumb-item text-dark" href="/">Home</a>
-                    <a class="breadcrumb-item text-dark" href="/products/">Shop</a>
-                    <span class="breadcrumb-item active font-weight-bold text-primary">Cheapest Deals</span>
-                </nav>
-            </div>
-        </div>
-    </div>
+    
 
     <!-- Main Deals Section -->
     <div class="container-fluid pb-5">
         <div class="row px-xl-5 mb-4 align-items-center">
             <div class="col-md-8">
                 <h2 class="section-title position-relative text-uppercase mb-1">
-                    <span class="bg-light pr-3">Cheapest Deals <span class="text-danger">Grab Quick!</span></span>
+                    <span class="bg-light pr-3">Affordable Deals <span class="text-danger">Grab Quick!</span></span>
                 </h2>
                 <p class="text-muted mb-0">Handpicked budget steals ready for immediate dispatch.</p>
             </div>
@@ -142,16 +124,21 @@
                                 {% endif %}
                                 
                                 <div class="product-action">
-                                    
-                                    <form method="post" action="{% url 'cart:add_to_cart' %}" class="d-inline">
-    {% csrf_token %}
-    <input type="hidden" name="product_id" value="{{ product.id }}">
-    <button type="submit" class="btn btn-outline-dark btn-square" title="Add to Cart">
-        <i class="fa fa-shopping-cart" aria-hidden="true"></i>
-    </button>
-</form>
-                                    <a class="btn btn-outline-dark btn-square" href="#" title="Wishlist"><i class="far fa-heart"></i></a>
-                                    <a class="btn btn-outline-dark btn-square" href="#" title="View Details"><i class="fa fa-search"></i></a>
+                                <form method="post" action="{% url 'cart:add_to_cart' %}" class="d-inline">
+                                {% csrf_token %}
+                                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                                    <button type="submit" class="btn btn-outline-dark btn-square" title="Add to Cart">
+                                    <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                                <form action="{% url 'wishlist:add_to_wishlist' %}" method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                                    <button type="submit" class="btn btn-outline-dark btn-square" title="Add To Wishlist">
+                                    <i class="far fa-heart"></i>
+                                    </button>
+                                </form>
+                                    <a class="btn btn-outline-dark btn-square" href="{% url 'products:product_details' product.slug %}" title="View Details"><i class="fa fa-search"></i></a>
                                 </div>
                             </div>
 
@@ -210,4 +197,5 @@
     <script src="{% static 'lib/owlcarousel/owl.carousel.min.js' %}"></script>
     <script src="{% static 'js/main.js' %}"></script>
 </body>
-</html>
+
+{% endblock %}

@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404
 from products.models import Products, Category
 from decimal import Decimal
+from django.db.models import Q
 # Create your views here.
 
 def home(request):
@@ -17,9 +18,9 @@ def product_list(request):
     products = Products.objects.all()
     return render(request, 'products/product_list.html', {'products':products})
 
-def cheap_products(request):
+def affordable_products(request):
     products = Products.objects.filter(price__lt=Decimal('10.00'),is_active=True,stock__gt=0).order_by('price')
-    return render(request, 'products/product_cheapdeals.html', {'products':products})
+    return render(request, 'products/product_affordabledeals.html', {'products':products})
 
 def men_carosel(request):
     men_products = Products.objects.filter(category='Fashion',gender='M')
@@ -59,3 +60,23 @@ def category_products(request, category_slug):
     products = Products.objects.filter(category=category, is_active=True).order_by('-updated_at')
 
     return render(request, 'products/categories_page.html', {'products':products, 'category':category})
+
+def search_products(request):
+
+    search_query = request.GET.get('q', '').strip()
+    if search_query:
+        products = Products.objects.filter(
+            Q(title__icontains=search_query) |
+            Q(description__icontains=search_query),
+            is_active=True
+        ).distinct()
+    else:
+        products = Products.objects.none()
+
+    return render(request, 'products/search_results.html', {'products':products, 'search_query':search_query})
+
+'''
+def advanced_search(request):
+    
+
+'''    

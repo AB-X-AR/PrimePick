@@ -1,110 +1,178 @@
+{% extends 'products/base.html' %}
 {% load static %}
 
+{% block content %}
 <div class="container py-5">
     <!-- Category Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb bg-light px-3 py-2 rounded">
             <li class="breadcrumb-item"><a href="/" class="text-dark">Home</a></li>
             {% if product.category %}
-                <li class="breadcrumb-item active" aria-current="page">{{ product.category.name }}</li>
+                <li class="breadcrumb-item"><a href="#" class="text-dark">{{ product.category.name }}</a></li>
             {% endif %}
+            <li class="breadcrumb-item active text-muted" aria-current="page">{{ product.title|truncatechars:40 }}</li>
         </ol>
     </nav>
 
-    <!-- Main Product Row -->
-    <div class="row bg-white p-4 rounded shadow-sm">
+    <!-- Main Product Card -->
+    <div class="row bg-white p-4 p-md-5 rounded shadow-sm border">
         <!-- Left Column: Product Image -->
-        <div class="col-lg-5 mb-4 mb-lg-0 d-flex align-items-center justify-content-center bg-light rounded p-3">
+        <div class="col-lg-5 mb-4 mb-lg-0 d-flex align-items-center justify-content-center bg-light rounded p-4 position-relative">
+            {% if product.discount_price %}
+                <span class="badge badge-danger bg-danger text-white position-absolute px-3 py-2" style="top: 15px; left: 15px; font-size: 0.85rem;">
+                    SALE
+                </span>
+            {% endif %}
+
             {% if product.image %}
                 <img src="{{ product.image.url }}" alt="{{ product.title }}" class="img-fluid rounded" style="max-height: 450px; object-fit: contain;">
             {% else %}
                 <div class="text-center text-muted py-5">
-                    <i class="fa fa-image fa-3x mb-2"></i>
+                    <i class="fa fa-image fa-4x mb-3 opacity-50"></i>
                     <p class="mb-0">No image available</p>
                 </div>
             {% endif %}
         </div>
 
         <!-- Right Column: Product Details -->
-        <div class="col-lg-7 pl-lg-5">
-            <!-- Gender Badge (Only displays for Fashion items) -->
-            {% if product.gender %}
-                <span class="badge badge-secondary bg-secondary text-white mb-2 px-2 py-1">
-                    {{ product.get_gender_display }}
-                </span>
-            {% endif %}
+        <div class="col-lg-7 pl-lg-5 d-flex flex-column justify-content-between">
+            <div>
+                <!-- Badges Row -->
+                <div class="mb-2">
+                    {% if product.gender %}
+                        <span class="badge badge-secondary bg-secondary text-white mr-1 px-2 py-1">
+                            {{ product.get_gender_display }}
+                        </span>
+                    {% endif %}
 
-            <h2 class="font-weight-bold mb-3">{{ product.title }}</h2>
-
-            <!-- Pricing & Discount -->
-            <div class="mb-3">
-                {% if product.discount_price %}
-                    <span class="h3 font-weight-bold text-success mr-2">
-                        ₹{{ product.discount_price }}
-                    </span>
-                    <del class="h5 text-muted">₹{{ product.price }}</del>
-                {% else %}
-                    <span class="h3 font-weight-bold text-dark">
-                        ₹{{ product.price }}
-                    </span>
-                {% endif %}
-            </div>
-
-            <!-- Stock Status -->
-            <div class="mb-3">
-                {% if product.total_stock > 0 %}
-                    <span class="badge badge-success bg-success text-white px-2 py-1">
-                        In Stock ({{ product.total_stock }} available)
-                    </span>
-                {% else %}
-                    <span class="badge badge-danger bg-danger text-white px-2 py-1">
-                        Out of Stock
-                    </span>
-                {% endif %}
-            </div>
-
-            <!-- Description -->
-            <div class="text-muted mb-4">
-                {{ product.description|linebreaks }}
-            </div>
-
-            <hr>
-
-            <!-- Add to Cart Form -->
-            <form method="POST" action="">
-                {% csrf_token %}
-
-                <!-- Size Variants (Only displays if variants exist) -->
-                {% if variants %}
-                    <div class="form-group mb-4" style="max-width: 260px;">
-                        <label for="size-select" class="font-weight-bold">Select Size:</label>
-                        <select id="size-select" name="variant_id" class="form-control custom-select">
-                            {% for variant in variants %}
-                                <option value="{{ variant.id }}" {% if variant.stock == 0 %}disabled{% endif %}>
-                                    {{ variant.get_size_display }}
-                                    {% if variant.stock == 0 %}(Out of stock){% else %}({{ variant.stock }} left){% endif %}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                {% endif %}
-
-                <!-- Quantity & Add to Cart Button -->
-                <div class="d-flex align-items-center pt-2">
                     {% if product.total_stock > 0 %}
-                    <form action="{% url 'cart:add_to_cart' %}" method="post">
-                        {% csrf_token %}
-                        <input type="number" name="quantity" value="1" min="1" max="{{ product.total_stock }}" class="form-control text-center mr-3" style="width: 80px;">
-                        <input type="hidden" name="product_id" value="{{ product.id }}">
-                        <button type="submit" class="btn btn-primary btn-lg px-4 font-weight-bold" title="Add to Cart"><i class="fa fa-shopping-cart"></i>Add to Cart</button>
-                    </form>
+                        <span class="badge badge-success bg-success text-white px-2 py-1">
+                            <i class="fa fa-check-circle mr-1"></i> In Stock ({{ product.total_stock }} available)
+                        </span>
                     {% else %}
-                        <button type="button" class="btn btn-secondary btn-lg px-4" disabled>
+                        <span class="badge badge-danger bg-danger text-white px-2 py-1">
+                            <i class="fa fa-times-circle mr-1"></i> Out of Stock
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- Product Title -->
+                <h1 class="h2 font-weight-bold text-dark mb-3">{{ product.title }}</h1>
+
+                <!-- Pricing & Discount -->
+                <div class="mb-3 d-flex align-items-baseline">
+                    {% if product.discount_price %}
+                        <span class="h2 font-weight-bold text-success mr-3 mb-0">
+                            ₹{{ product.discount_price }}
+                        </span>
+                        <del class="h5 text-muted mb-0">₹{{ product.price }}</del>
+                    {% else %}
+                        <span class="h2 font-weight-bold text-dark mb-0">
+                            ₹{{ product.price }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- Short Description -->
+                <div class="text-muted mb-4" style="line-height: 1.6;">
+                    {{ product.description|linebreaks }}
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Single Unified Add to Cart Form -->
+                <form action="{% url 'cart:add_to_cart' %}" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+
+                    <!-- Size Variants as Interactive Buttons -->
+                    {% if variants %}
+                        <div class="form-group mb-4">
+                            <label class="font-weight-bold text-dark d-block mb-2">Select Size:</label>
+                            <div class="btn-group btn-group-toggle flex-wrap" data-toggle="buttons">
+                                {% for variant in variants %}
+                                    <label class="btn btn-outline-dark mr-2 mb-2 px-3 py-2 {% if variant.stock == 0 %}disabled opacity-50{% endif %}" 
+                                           style="border-radius: 6px; cursor: {% if variant.stock == 0 %}not-allowed{% else %}pointer{% endif %};">
+                                        <input type="radio" name="variant_id" value="{{ variant.id }}" autocomplete="off" 
+                                               {% if variant.stock == 0 %}disabled{% endif %} required>
+                                        <span class="font-weight-bold">{{ variant.get_size_display }}</span>
+                                        <small class="d-block text-muted" style="font-size: 0.7rem;">
+                                            {% if variant.stock == 0 %}Out{% else %}{{ variant.stock }} left{% endif %}
+                                        </small>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Quantity, Auth Check & Action Buttons -->
+                    {% if product.total_stock > 0 %}
+                        <div class="d-flex flex-wrap align-items-center pt-2">
+                            <!-- Quantity Input -->
+                            <div class="mr-3 mb-2">
+                                <label for="quantity" class="sr-only">Quantity</label>
+                                <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.total_stock }}" 
+                                       class="form-control form-control-lg text-center font-weight-bold" style="width: 85px;">
+                            </div>
+
+                            <!-- Authenticated vs Guest Check -->
+                            {% if user.is_authenticated %}
+                                <button type="submit" class="btn btn-primary btn-lg px-4 mr-2 mb-2 font-weight-bold shadow-sm">
+                                    <i class="fa fa-shopping-cart mr-2"></i>Add to Cart
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-lg px-3 mb-2" title="Add to Wishlist">
+                                    <i class="fa fa-heart"></i>
+                                </button>
+                            {% else %}
+                                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-warning btn-lg px-4 mb-2 font-weight-bold shadow-sm">
+                                    <i class="fa fa-lock mr-2"></i>Login to Add to Cart
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <button type="button" class="btn btn-secondary btn-lg px-5" disabled>
                             Sold Out
                         </button>
                     {% endif %}
+                </form>
+            </div>
+
+            <!-- Trust & Delivery Highlights -->
+            <div class="row mt-4 pt-3 border-top text-muted small">
+                <div class="col-sm-4 mb-2 mb-sm-0">
+                    <i class="fa fa-truck text-primary mr-1"></i> Fast Delivery
                 </div>
-            </form>
+                <div class="col-sm-4 mb-2 mb-sm-0">
+                    <i class="fa fa-shield text-primary mr-1"></i> Authentic Product
+                </div>
+                <div class="col-sm-4">
+                    <i class="fa fa-refresh text-primary mr-1"></i> Easy Returns
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Details Tabs -->
+    <div class="row mt-4">
+        <div class="col-12 bg-white p-4 rounded shadow-sm border">
+            <ul class="nav nav-tabs mb-3" id="productTabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active font-weight-bold text-dark" id="desc-tab" data-toggle="tab" href="#desc" role="tab">Full Description</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link font-weight-bold text-dark" id="shipping-tab" data-toggle="tab" href="#shipping" role="tab">Shipping & Returns</a>
+                </li>
+            </ul>
+            <div class="tab-content text-muted" id="productTabsContent">
+                <div class="tab-pane fade show active" id="desc" role="tabpanel">
+                    {{ product.description|linebreaks }}
+                </div>
+                <div class="tab-pane fade" id="shipping" role="tabpanel">
+                    <p class="mb-1">Standard shipping typically arrives within 3–5 business days.</p>
+                    <p class="mb-0">Returns are accepted within 7 days of delivery in original packaging.</p>
+                </div>
+            </div>
         </div>
     </div>
 </div>
+{% endblock %}

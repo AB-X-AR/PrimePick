@@ -1,0 +1,501 @@
+{% extends 'products/base.html' %}
+{% load static %}
+
+{% block title %}{% if search_query %}Search: {{ search_query }} | {% endif %}PrimePick{% endblock %}
+
+{% block content %}
+<style>
+    /* 5-Column Product Grid on XL Desktops */
+    @media (min-width: 1200px) {
+        .col-xl-5th {
+            -ms-flex: 0 0 20%;
+            flex: 0 0 20%;
+            max-width: 20%;
+        }
+    }
+
+    /* Product Card */
+    .product-card {
+        background-color: #ffffff;
+        border: 1px solid #e6e8eb;
+        border-radius: 8px;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 22px rgba(61, 70, 77, 0.1) !important;
+    }
+    .product-img-wrap {
+        position: relative;
+        height: 215px;
+        background-color: #f8f9fa;
+        overflow: hidden;
+        border-top-left-radius: 7px;
+        border-top-right-radius: 7px;
+    }
+    .product-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.35s ease;
+    }
+    .product-card:hover .product-img-wrap img {
+        transform: scale(1.06);
+    }
+    .product-badges {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 2;
+    }
+    .quick-action-bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 10px;
+        background: linear-gradient(to top, rgba(61, 70, 77, 0.8), transparent);
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        z-index: 3;
+    }
+    .product-card:hover .quick-action-bar,
+    .product-card:focus-within .quick-action-bar {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .product-title-link {
+        color: #3D464D;
+        transition: color 0.15s ease;
+    }
+    .product-title-link:hover {
+        color: #000000;
+    }
+
+    /* Pill Checkboxes (Size & Gender) */
+    .pill-group {
+        margin: -3px;
+    }
+    .pill-option {
+        position: relative;
+        display: inline-block;
+        margin: 3px;
+    }
+    .pill-option input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+        pointer-events: none;
+    }
+    .pill-option label {
+        display: inline-block;
+        margin: 0;
+        padding: 5px 11px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #3D464D;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 50rem;
+        cursor: pointer;
+        user-select: none;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .pill-option label:hover {
+        background-color: #e9ecef;
+        border-color: #3D464D;
+    }
+    .pill-option input[type="checkbox"]:checked + label {
+        background-color: #3D464D;
+        color: #FFD333;
+        border-color: #3D464D;
+    }
+    .pill-option input[type="checkbox"]:focus + label {
+        box-shadow: 0 0 0 2px rgba(255, 211, 51, 0.55);
+    }
+
+    /* Star Rating Rows */
+    .rating-option {
+        position: relative;
+    }
+    .rating-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+        pointer-events: none;
+    }
+    .rating-option label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 6px 10px;
+        margin-bottom: 6px;
+        font-size: 0.8rem;
+        color: #3D464D;
+        background-color: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .rating-option label:hover {
+        background-color: #f8f9fa;
+        border-color: #ced4da;
+    }
+    .rating-option input[type="radio"]:checked + label {
+        background-color: #fff9db;
+        border-color: #FFD333;
+        font-weight: 700;
+    }
+    .star-filled {
+        color: #FFD333;
+    }
+    .star-empty {
+        color: #ced4da;
+    }
+
+    /* MultiShop Yellow Primary CTA */
+    .btn-multishop {
+        background-color: #FFD333;
+        color: #3D464D;
+        border: 1px solid #FFD333;
+        font-weight: 700;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-multishop:hover,
+    .btn-multishop:focus {
+        background-color: #f2c41a;
+        border-color: #f2c41a;
+        color: #212529;
+    }
+    .btn-charcoal {
+        background-color: #3D464D;
+        color: #FFD333;
+        border: 1px solid #3D464D;
+        font-weight: 600;
+    }
+    .btn-charcoal:hover {
+        background-color: #2d343a;
+        color: #FFD333;
+    }
+</style>
+
+<div class="container-fluid px-lg-4 py-4">
+    <!-- Top Header & Sort Controls -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center pb-3 mb-4 border-bottom">
+        <div class="mb-3 mb-md-0">
+            <span class="text-uppercase text-muted font-weight-bold d-block mb-1" style="font-size: 0.72rem; letter-spacing: 1px;">
+                Catalog Search
+            </span>
+            <div class="d-flex align-items-center flex-wrap">
+                <h1 class="h4 font-weight-bold mb-0 mr-2" style="color: #3D464D;">
+                    Results for '{{ search_query }}'
+                </h1>
+                <span class="badge badge-pill badge-light border text-muted px-3 py-1 font-weight-normal">
+                    {{ products|length }} item{{ products|length|pluralize }}
+                </span>
+            </div>
+        </div>
+
+        <form method="GET" action="" id="sortForm" class="d-flex align-items-center m-0">
+            {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+            {% if request.GET.min_price %}<input type="hidden" name="min_price" value="{{ request.GET.min_price }}">{% endif %}
+            {% if request.GET.max_price %}<input type="hidden" name="max_price" value="{{ request.GET.max_price }}">{% endif %}
+            {% for s in selected_sizes %}<input type="hidden" name="size" value="{{ s }}">{% endfor %}
+            {% for g in selected_genders %}<input type="hidden" name="gender" value="{{ g }}">{% endfor %}
+            {% if request.GET.discount %}<input type="hidden" name="discount" value="{{ request.GET.discount }}">{% endif %}
+            {% if request.GET.rating %}<input type="hidden" name="rating" value="{{ request.GET.rating }}">{% endif %}
+
+            <label for="sortSelect" class="text-muted small font-weight-bold text-nowrap mb-0 mr-2">Sort by:</label>
+            <select id="sortSelect" name="sort" class="custom-select custom-select-sm font-weight-bold" style="min-width: 175px; color: #3D464D;" onchange="this.form.submit()">
+                <option value="" {% if not request.GET.sort %}selected{% endif %}>Relevance</option>
+                <option value="az" {% if request.GET.sort == 'az' %}selected{% endif %}>Name: A - Z</option>
+                <option value="za" {% if request.GET.sort == 'za' %}selected{% endif %}>Name: Z - A</option>
+                <option value="price_asc" {% if request.GET.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                <option value="price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="row">
+        <!-- Far-Left Filter Sidebar -->
+        <aside class="col-lg-2 col-md-3 mb-4">
+            <div class="bg-white border rounded p-3 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
+                    <h6 class="font-weight-bold text-uppercase mb-0" style="color: #3D464D; font-size: 0.85rem; letter-spacing: 0.5px;">
+                        <i class="fa fa-filter mr-1" style="color: #FFD333;"></i> Filters
+                    </h6>
+                    <a href="?{% if search_query %}q={{ search_query|urlencode }}{% endif %}" class="small font-weight-bold text-danger">
+                        Reset
+                    </a>
+                </div>
+
+                <form method="GET" action="">
+                    {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+                    {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
+
+                    <!-- Price Range -->
+                    <div class="mb-4">
+                        <label class="small font-weight-bold text-uppercase text-muted d-block mb-2">Price Range (₹)</label>
+                        <div class="form-row align-items-center">
+                            <div class="col">
+                                <input type="number" name="min_price" class="form-control form-control-sm" placeholder="MIN" min="0" step="any" value="{{ request.GET.min_price }}">
+                            </div>
+                            <div class="col-auto px-1 text-muted small">&ndash;</div>
+                            <div class="col">
+                                <input type="number" name="max_price" class="form-control form-control-sm" placeholder="MAX" min="0" step="any" value="{{ request.GET.max_price }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Size Pill Multi-Select -->
+                    <div class="mb-4">
+                        <label class="small font-weight-bold text-uppercase text-muted d-block mb-2">Size</label>
+                        <div class="pill-group">
+                            <div class="pill-option">
+                                <input type="checkbox" name="size" value="S" id="size-S" {% if 'S' in selected_sizes %}checked{% endif %}>
+                                <label for="size-S">S</label>
+                            </div>
+                            <div class="pill-option">
+                                <input type="checkbox" name="size" value="M" id="size-M" {% if 'M' in selected_sizes %}checked{% endif %}>
+                                <label for="size-M">M</label>
+                            </div>
+                            <div class="pill-option">
+                                <input type="checkbox" name="size" value="L" id="size-L" {% if 'L' in selected_sizes %}checked{% endif %}>
+                                <label for="size-L">L</label>
+                            </div>
+                            <div class="pill-option">
+                                <input type="checkbox" name="size" value="XL" id="size-XL" {% if 'XL' in selected_sizes %}checked{% endif %}>
+                                <label for="size-XL">XL</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gender Pill Multi-Select -->
+                    <div class="mb-4">
+                        <label class="small font-weight-bold text-uppercase text-muted d-block mb-2">Gender</label>
+                        <div class="pill-group">
+                            <div class="pill-option">
+                                <input type="checkbox" name="gender" value="M" id="gender-M" {% if 'M' in selected_genders %}checked{% endif %}>
+                                <label for="gender-M">M</label>
+                            </div>
+                            <div class="pill-option">
+                                <input type="checkbox" name="gender" value="F" id="gender-F" {% if 'F' in selected_genders %}checked{% endif %}>
+                                <label for="gender-F">F</label>
+                            </div>
+                            <div class="pill-option">
+                                <input type="checkbox" name="gender" value="BOYS" id="gender-BOYS" {% if 'BOYS' in selected_genders %}checked{% endif %}>
+                                <label for="gender-BOYS">BOYS</label>
+                            </div>
+                            <div class="pill-option">
+                                <input type="checkbox" name="gender" value="GIRLS" id="gender-GIRLS" {% if 'GIRLS' in selected_genders %}checked{% endif %}>
+                                <label for="gender-GIRLS">GIRLS</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Discount Custom Radio Buttons -->
+                    <div class="mb-4">
+                        <label class="small font-weight-bold text-uppercase text-muted d-block mb-2">Discount</label>
+                        <div class="custom-control custom-radio mb-1">
+                            <input type="radio" id="disc-all" name="discount" value="" class="custom-control-input" {% if not request.GET.discount %}checked{% endif %}>
+                            <label class="custom-control-label small" for="disc-all">All Products</label>
+                        </div>
+                        <div class="custom-control custom-radio mb-1">
+                            <input type="radio" id="disc-10" name="discount" value="10" class="custom-control-input" {% if request.GET.discount == '10' %}checked{% endif %}>
+                            <label class="custom-control-label small" for="disc-10">10% Off or more</label>
+                        </div>
+                        <div class="custom-control custom-radio mb-1">
+                            <input type="radio" id="disc-25" name="discount" value="25" class="custom-control-input" {% if request.GET.discount == '25' %}checked{% endif %}>
+                            <label class="custom-control-label small" for="disc-25">25% Off or more</label>
+                        </div>
+                        <div class="custom-control custom-radio">
+                            <input type="radio" id="disc-50" name="discount" value="50" class="custom-control-input" {% if request.GET.discount == '50' %}checked{% endif %}>
+                            <label class="custom-control-label small" for="disc-50">50% Off or more</label>
+                        </div>
+                    </div>
+
+                    <!-- Customer Rating Radio Tiers -->
+                    <div class="mb-4">
+                        <label class="small font-weight-bold text-uppercase text-muted d-block mb-2">Customer Rating</label>
+                        <div class="rating-option">
+                            <input type="radio" name="rating" id="rate-5" value="5" {% if request.GET.rating == '5' %}checked{% endif %}>
+                            <label for="rate-5">
+                                <span>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-filled"></i>
+                                </span>
+                                <span class="small text-muted">5.0</span>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="rating" id="rate-4" value="4" {% if request.GET.rating == '4' %}checked{% endif %}>
+                            <label for="rate-4">
+                                <span>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-empty"></i>
+                                </span>
+                                <span class="small text-muted">4 &amp; Up</span>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="rating" id="rate-3" value="3" {% if request.GET.rating == '3' %}checked{% endif %}>
+                            <label for="rate-3">
+                                <span>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-empty"></i>
+                                    <i class="fa fa-star star-empty"></i>
+                                </span>
+                                <span class="small text-muted">3 &amp; Up</span>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="rating" id="rate-2" value="2" {% if request.GET.rating == '2' %}checked{% endif %}>
+                            <label for="rate-2">
+                                <span>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-empty"></i>
+                                    <i class="fa fa-star star-empty"></i>
+                                    <i class="fa fa-star star-empty"></i>
+                                </span>
+                                <span class="small text-muted">2 &amp; Up</span>
+                            </label>
+                        </div>
+                        <div class="rating-option">
+                            <input type="radio" name="rating" id="rate-1" value="1" {% if request.GET.rating == '1' %}checked{% endif %}>
+                            <label for="rate-1" class="mb-0">
+                                <span>
+                                    <i class="fa fa-star star-filled"></i>
+                                    <i class="fa fa-star star-empty"></i>
+                                    <i class="fa fa-star star-empty"></i>
+                                    <i class="fa fa-star star-empty"></i>
+                                    <i class="fa fa-star star-empty"></i>
+                                </span>
+                                <span class="small text-muted">1 &amp; Up</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-multishop btn-block py-2 shadow-sm">
+                        <i class="fa fa-search mr-1"></i> Search
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Right Content Area: 5-Column Product Grid -->
+        <section class="col-lg-10 col-md-9">
+            <div class="row">
+                {% for product in products %}
+                    <div class="col-xl-5th col-lg-3 col-md-4 col-sm-6 mb-4">
+                        <div class="product-card h-100 d-flex flex-column shadow-sm">
+                            <!-- Product Image & Quick Actions -->
+                            <div class="product-img-wrap">
+                                <div class="product-badges">
+                                    {% if product.discount_price %}
+                                        <span class="badge badge-danger px-2 py-1 mr-1 shadow-sm" style="font-size: 0.7rem; letter-spacing: 0.4px;">
+                                            SALE
+                                        </span>
+                                    {% endif %}
+                                    {% if product.total_stock == 0 %}
+                                        <span class="badge badge-dark px-2 py-1 shadow-sm" style="font-size: 0.7rem; letter-spacing: 0.4px;">
+                                            SOLD OUT
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <a href="{% url 'products:product_details' product.slug %}" class="d-block w-100 h-100">
+                                    {% if product.image %}
+                                        <img src="{{ product.image.url }}" alt="{{ product.title }}">
+                                    {% else %}
+                                        <img src="https://placehold.co/400x400/EEE/31343C?text=No+Image" alt="{{ product.title }}">
+                                    {% endif %}
+                                </a>
+
+                                <div class="quick-action-bar">
+                                    {% if product.total_stock == 0 %}
+                                        <button type="button" class="btn btn-light btn-sm btn-block font-weight-bold text-muted" disabled>
+                                            Out of Stock
+                                        </button>
+                                    {% elif product.variants.exists %}
+                                        <a href="{% url 'products:product_details' product.slug %}" class="btn btn-charcoal btn-sm btn-block shadow-sm">
+                                            Select Size
+                                        </a>
+                                    {% elif user.is_authenticated %}
+                                        <form method="post" action="{% url 'cart:add_to_cart' %}" class="m-0">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="product_id" value="{{ product.id }}">
+                                            <input type="hidden" name="quantity" value="1">
+                                            <button type="submit" class="btn btn-multishop btn-sm btn-block shadow-sm">
+                                                <i class="fa fa-shopping-cart mr-1"></i> Add to Cart
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-light btn-sm btn-block font-weight-bold shadow-sm" style="color: #3D464D;">
+                                            Sign in to Buy
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Card Body -->
+                            <div class="p-3 d-flex flex-column justify-content-between flex-grow-1 text-left">
+                                <div>
+                                    {% if product.category %}
+                                        <div class="text-uppercase text-muted font-weight-bold mb-1" style="font-size: 0.68rem; letter-spacing: 0.8px;">
+                                            {{ product.category.name }}
+                                        </div>
+                                    {% endif %}
+                                    <a href="{% url 'products:product_details' product.slug %}" class="text-decoration-none product-title-link">
+                                        <h2 class="h6 font-weight-bold mb-2 text-truncate" title="{{ product.title }}">
+                                            {{ product.title }}
+                                        </h2>
+                                    </a>
+                                </div>
+
+                                <div class="pt-1">
+                                    {% if product.discount_price %}
+                                        <span class="h6 font-weight-bold mb-0 mr-1" style="color: #3D464D;">₹{{ product.discount_price }}</span>
+                                        <del class="small text-muted">₹{{ product.price }}</del>
+                                    {% else %}
+                                        <span class="h6 font-weight-bold mb-0" style="color: #3D464D;">₹{{ product.price }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="bg-white border rounded text-center py-5 px-3 shadow-sm">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-light border mb-3" style="width: 68px; height: 68px;">
+                                <i class="fa fa-search fa-lg text-muted"></i>
+                            </div>
+                            <h3 class="h5 font-weight-bold mb-2" style="color: #3D464D;">No products found</h3>
+                            <p class="text-muted small mx-auto mb-4" style="max-width: 420px;">
+                                No items matched your search or selected filters. Try clearing your filters to browse more products.
+                            </p>
+                            <a href="?{% if search_query %}q={{ search_query|urlencode }}{% endif %}" class="btn btn-multishop px-4 py-2 shadow-sm">
+                                Clear All Filters
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

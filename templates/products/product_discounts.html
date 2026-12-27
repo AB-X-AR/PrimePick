@@ -11,6 +11,15 @@
 </head>
 <body class="bg-light">
 <div class="container-fluid pt-5">
+    {% if messages %}
+        <div class="px-xl-5 mb-3">
+            {% for message in messages %}
+                <div class="alert alert-{% if 'error' in message.tags %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} rounded-0 mb-2" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
     <div class="text-center mb-4">
         <h2 class="section-title px-5"><span class="bg-light px-2">Discount Products</span></h2>
     </div>

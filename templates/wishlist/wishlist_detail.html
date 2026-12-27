@@ -1,0 +1,16 @@
+{% extends 'products/base.html' %}
+{% load static %}
+{%block content%}
+{% for wishproduct in wishlistitems %}
+<div>
+    <ul>
+        <li>
+            <img src="{{ wishproduct.product.image.url }}" alt="{{ wishproduct.product.title }}">
+            {{ wishproduct.product.title }} (Qty: {{ wishproduct.quantity }})
+        </li>
+    </ul>
+</div>
+{% empty %}
+<p>Your wishlist is empty.</p>
+{% endfor %}
+{% endblock %}
